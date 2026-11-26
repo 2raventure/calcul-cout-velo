@@ -705,7 +705,7 @@
 
     <div id="salarieOptions" class="subsection hidden">
       <div class="fmd-box" id="fmdBox">
-        🟢 <strong>Forfait Mobilité Durable (FMD)</strong> — Si votre employeur a mis en place le FMD (obligatoire dans le public), vous pouvez bénéficier d'une prise en charge jusqu'à <strong>700 €/an</strong> exonérée de cotisations.<br>
+        🟢 <strong>Forfait Mobilité Durable (FMD)</strong> — Si votre employeur a mis en place le FMD (obligatoire dans le public), vous pouvez bénéficier d'une prise en charge jusqu'à <strong>1 000 €/an en 2026</strong> exonérée de cotisations (600 € en temps normal).<br>
         Renseignez-vous auprès de votre RH ou <a href="https://www.service-public.fr/particuliers/vosdroits/F34066" target="_blank" style="color:var(--vert-clair)">consultez service-public.fr →</a>
       </div>
       <a class="rm-link" href="https://www.r-m.de/fr/online-shop/bikes/" target="_blank">
@@ -751,7 +751,7 @@
           <span class="fmd-tag">FMD</span>
           <div>
             <div style="font-size:0.82rem;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:0.05em;">Forfait Mobilité Durable employeur</div>
-            <div style="font-size:0.8rem;color:var(--gris);margin-top:2px;">Exonéré de cotisations sociales · jusqu'à 600 €/an/salarié</div>
+            <div style="font-size:0.8rem;color:var(--gris);margin-top:2px;">Exonéré de cotisations sociales · jusqu'à 1 000 €/an/salarié en 2026 (600 € en temps normal)</div>
           </div>
         </div>
         <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F33808" target="_blank" class="fmd-source-link">→ Service-public.fr</a>
@@ -764,9 +764,9 @@
         <div id="fmdInputWrap" class="fmd-input-wrap hidden">
           <label style="font-size:0.8rem;white-space:nowrap;">Montant FMD annuel</label>
           <div class="input-prefix-wrap" style="max-width:150px">
-            <input type="number" id="fmdMontant" value="600" min="0" max="600" step="50" oninput="state.fmdMontant=Math.min(600,parseFloat(this.value)||0);recalculate()">
+            <input type="number" id="fmdMontant" value="600" min="0" max="1000" step="50" oninput="state.fmdMontant=Math.min(1000,parseFloat(this.value)||0);recalculate()">
           </div>
-          <span style="font-size:0.8rem;color:var(--gris);white-space:nowrap;">€ / an max. 600 €</span>
+          <span style="font-size:0.8rem;color:var(--gris);white-space:nowrap;">€ / an max. 1 000 € (2026)</span>
         </div>
       </div>
     </div>
@@ -828,6 +828,7 @@
       <li><a href="https://bofip.impots.gouv.fr/bofip/10630-PGP.html/identifiant%3DBOI-IS-RICI-20-30-20250108" target="_blank">Crédit d'impôt IS 25% (jusqu'en 2027) — BOFIP BOI-IS-RICI-20-30</a></li>
       <li><a href="https://bofip.impots.gouv.fr/bofip/14347-PGP.html/identifiant%3DBOI-RES-TVA-000161-20250430" target="_blank">TVA vélos mis à disposition des salariés — BOFIP BOI-RES-TVA-000161</a></li>
       <li><a href="https://entreprendre.service-public.gouv.fr/vosdroits/F33808" target="_blank">Forfait Mobilité Durable employeur — Service-public.fr</a></li>
+      <li><a href="https://boss.gouv.fr/portail/accueil/actualites-boss-et-rescrits/actualites-boss/2026/octobre/evolution-du-traitement-social-1.html" target="_blank">Relèvement du plafond FMD à 1 000 € en 2026 — BOSS (décrets du 20 oct. 2026)</a></li>
       <li><a href="https://www.r-m.de/fr/online-shop/bikes/" target="_blank">Riese & Müller — vélos reconditionnés garantis fabricant</a></li>
       <li><a href="https://mesaidesvelo.fr" target="_blank">mesaidesvelo.fr — aides locales à l'achat de vélo</a></li>
     </ul>
@@ -936,7 +937,7 @@
       const coutAmortAnnuel = coutEmployeur / 3;
 
       // FMD : réduit la part mensuelle salarié
-      const fmdAnnuel = state.fmdActif ? Math.min(state.fmdMontant, 600) : 0;
+      const fmdAnnuel = state.fmdActif ? Math.min(state.fmdMontant, 1000) : 0;
       const fmdMensuel = fmdAnnuel / 12;
 
       coutSalarie = Math.max(0, prix * creditIS * tauxSalarie / 36 - fmdMensuel);
@@ -969,16 +970,4 @@
       document.getElementById('subEmployeur').textContent = 'non applicable';
       document.getElementById('subSalarie').textContent = 'mensualité sur 36 mois';
       document.getElementById('badgeEmployeur').textContent = 'N/A';
-      document.getElementById('badgeSalarie').textContent = 'TTC / mois';
-      document.getElementById('blockAmort').style.display = 'none';
-      document.getElementById('blockSalarie').style.display = '';
-      document.getElementById('fmdResultRow').classList.add('hidden');
-    }
-  }
-
-  // INITIAL RUN
-  updateUI();
-  recalculate();
-</script>
-</body>
-</html>
+      document.getElementById(
