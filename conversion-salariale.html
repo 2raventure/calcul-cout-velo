@@ -1,4 +1,7 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vélo de fonction par conversion de salaire</title>
 <meta name="description" content="Calculateur 2R Aventure : conversion de salaire brut et mise à disposition d'un vélo, calculée avec le moteur officiel de l'Urssaf.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,6 +136,8 @@ button.link{font:inherit;font-size:.82rem;background:none;border:1px solid var(-
 button.link:hover{border-color:var(--accent);color:var(--accent)}
 </style>
 
+</head>
+<body>
 <div class="wrap">
   <header class="top">
     <span class="eyebrow">2R Aventure · Calculateur mobilité employeur</span>
@@ -239,8 +244,9 @@ button.link:hover{border-color:var(--accent);color:var(--accent)}
         <label class="check"><input type="checkbox" id="tva" checked><span>TVA collectée sur la renonciation<small>Rescrit BOI-RES-TVA-000161 : la mise à disposition devient onéreuse, la TVA du vélo est récupérable</small></span></label>
         <div class="field">
           <label for="fmd">Forfait mobilités durables en complément</label>
-          <div class="unit"><input type="number" id="fmd" min="0" max="600" step="50" value="0"><span>€ / an</span></div>
-          <p class="hint">Jusqu'à 600 € par an, exonéré de cotisations et d'impôt. Cumulable.</p>
+          <div class="unit"><input type="number" id="fmd" min="0" max="1000" step="50" value="0"><span>€ / an</span></div>
+          <p class="hint">Jusqu'à 1 000 € par an exonérés de cotisations pour les sommes versées jusqu'au 31 décembre 2026, 600 € en temps normal. Cumulable avec le vélo et l'abonnement de transport.</p>
+          <p class="hint err" id="fmdMsg" hidden></p>
         </div>
         <label class="check"><input type="checkbox" id="reducIS"><span>Réduction d'impôt flotte de vélos<small>25 % des frais d'achat ou de location, jusqu'au 31/12/2027 (CGI art. 220 undecies A)</small></span></label>
       </fieldset>
@@ -337,6 +343,7 @@ button.link:hover{border-color:var(--accent);color:var(--accent)}
     <ul>
       <li><a href="https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/avantages-en-nature.html#titre-chapitre-4---avantage-en-nature-section-2---modalites-devaluatio-c-cas-particuliers-4-velo-mis-a-disposition-par-lem" target="_blank" rel="noopener">BOSS · Avantages en nature · Vélo mis à disposition par l'employeur</a></li>
       <li><a href="https://bofip.impots.gouv.fr/bofip/14347-PGP.html/identifiant%3DBOI-RES-TVA-000161-20250430" target="_blank" rel="noopener">BOFiP · Rescrit BOI-RES-TVA-000161 · TVA des véhicules mis à disposition des salariés</a></li>
+      <li><a href="https://boss.gouv.fr/portail/accueil/actualites-boss-et-rescrits/actualites-boss/2026/octobre/evolution-du-traitement-social-1.html" target="_blank" rel="noopener">BOSS · Communiqué du 30 octobre 2026 · Plafond relevé à 1 000 € (prime transport et forfait mobilités durables)</a></li>
       <li><a href="https://entreprendre.service-public.gouv.fr/vosdroits/F33808" target="_blank" rel="noopener">Service-public.fr · Forfait mobilités durables</a></li>
       <li><a href="https://mon-entreprise.urssaf.fr/simulateurs/co%C3%BBt-embauche" target="_blank" rel="noopener">mon-entreprise.urssaf.fr · Simulateur de coût d'embauche</a></li>
       <li><a href="https://2raventure.com/solutions-velos/" target="_blank" rel="noopener">2R Aventure · Solutions vélos employeur</a></li>
@@ -443,7 +450,7 @@ function readParams() {
     enfants: Math.max(0, Math.round(num('enfants'))), tauxPerso: Math.max(0, num('tauxPerso')),
     prixTTC: Math.max(0, num('prix')), duree: parseInt($('duree').value, 10), servicesHT: Math.max(0, num('services')),
     priseCharge: num('pc'), mode: radio('mode'), Rmanuel: Math.max(0, num('R')), minConv: Math.max(0, num('minConv')),
-    tva: $('tva').checked, fmd: Math.min(600, Math.max(0, num('fmd'))), reducIS: $('reducIS').checked,
+    tva: $('tva').checked, fmd: Math.min(1000, Math.max(0, num('fmd'))), reducIS: $('reducIS').checked,
   }
 }
 
@@ -452,6 +459,10 @@ function syncVisibility() {
   $('foyerRow').hidden = perso; $('persoRow').hidden = !perso
   $('manuelRow').hidden = radio('mode') !== 'manuel'
   $('pcOut').textContent = $('pc').value + ' %'
+  const fv = parseFloat($('fmd').value) || 0, fm = $('fmdMsg')
+  if (fv > 1000) { fm.hidden = false; fm.textContent = 'Le plafond est de 1 000 € par an : le calcul retient 1 000 €.' }
+  else if (fv > 600) { fm.hidden = false; fm.textContent = "Au-delà de 600 €, l'exonération vaut pour les sommes versées jusqu'au 31 décembre 2026, sauf prolongation par la loi de finances pour 2027. Le récapitulatif suppose ce montant maintenu sur toute la durée." }
+  else fm.hidden = true
 }
 
 let calc = null, last = null, SMIC = 0, smicFilled = false
@@ -653,18 +664,4 @@ try {
   const engine = new Engine(rules, { logger: { log() {}, warn() {}, error() {} } })
   calc = makeCalc(engine)
   engine.setSituation({ 'dirigeant': 'non', 'salarié . contrat . salaire brut': '2000 €/mois' })
-  SMIC = engine.evaluate({ valeur: 'SMIC', unité: '€/mois' }).nodeValue
-  const smicPlancher = Math.ceil(SMIC * 100) / 100
-  $('brut').min = smicPlancher
-  $('smicMin').textContent = eur(SMIC)
-  $('engineDot').className = 'dot ok'
-  $('engineTxt').textContent = 'Moteur de calcul Urssaf chargé · modèle social à jour'
-  render()
-} catch (err) {
-  $('engineDot').className = 'dot err'
-  $('engineTxt').textContent = "Le moteur de calcul Urssaf n'a pas pu se charger. Rechargez la page ou vérifiez votre connexion."
-  console.error(err)
-}
-</script>
-
-</body></html>
+  SMIC
