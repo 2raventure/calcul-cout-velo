@@ -692,22 +692,6 @@
       </div>
     </div>
 
-    <div id="cargoOptions" class="subsection hidden">
-      <div class="form-group" style="margin-bottom:0">
-        <label>Éligibilité Programme Marguerite</label>
-        <div style="font-size:0.82rem;color:var(--gris);margin-bottom:8px;padding-left:1px;">Moins de 20 salariés · Domiciliée sur la Métropole Européenne de Lille</div>
-        <div class="toggle-group" id="toggleMarguerite">
-          <button class="toggle-btn active" onclick="setMarguerite(false)">❌ Non éligible</button>
-          <button class="toggle-btn" onclick="setMarguerite(true)">🌼 Éligible (−1 200 € HT)</button>
-        </div>
-      </div>
-      <div id="margueriteInfo" class="info-box">
-        ✅ <strong>Programme Marguerite éligible !</strong><br>
-        Le coût du vélo cargo est réduit de <strong>1 200 € HT</strong> avant calcul grâce au Programme Marguerite de la Métropole Européenne de Lille.<br>
-        <a href="https://www.programme-marguerite.fr/solutions/lille/2-r-aventure" target="_blank">→ En savoir plus sur le Programme Marguerite</a>
-      </div>
-    </div>
-
     <div class="sep"></div>
 
     <div class="form-group">
@@ -827,10 +811,6 @@
       <span id="fmdResultText">Forfait Mobilité Durable : <strong id="fmdResultAmount">—</strong>/an pris en charge par l'employeur, non soumis à cotisations sociales</span>
     </div>
 
-    <div class="highlight-row" id="margueriteRow">
-      🌼 Déduction Programme Marguerite appliquée : −1 200 € HT
-    </div>
-
     <div class="disclaimer-row">
       * Estimation hors assurance, hors financement, hors accessoires.<br>
       Pour un devis plus détaillé, <a href="https://koalendar.com/u/ndIZw4UcFwgfwdgHGCTCzQ6FCno1" target="_blank">contactez-nous</a>.
@@ -848,7 +828,6 @@
       <li><a href="https://bofip.impots.gouv.fr/bofip/10630-PGP.html/identifiant%3DBOI-IS-RICI-20-30-20250108" target="_blank">Crédit d'impôt IS 25% (jusqu'en 2027) — BOFIP BOI-IS-RICI-20-30</a></li>
       <li><a href="https://bofip.impots.gouv.fr/bofip/14347-PGP.html/identifiant%3DBOI-RES-TVA-000161-20250430" target="_blank">TVA vélos mis à disposition des salariés — BOFIP BOI-RES-TVA-000161</a></li>
       <li><a href="https://entreprendre.service-public.gouv.fr/vosdroits/F33808" target="_blank">Forfait Mobilité Durable employeur — Service-public.fr</a></li>
-      <li><a href="https://2raventure.com/tests/pour" target="_blank">Programme Marguerite — aide cargo MEL (&lt;20 salariés)</a></li>
       <li><a href="https://www.r-m.de/fr/online-shop/bikes/" target="_blank">Riese & Müller — vélos reconditionnés garantis fabricant</a></li>
       <li><a href="https://mesaidesvelo.fr" target="_blank">mesaidesvelo.fr — aides locales à l'achat de vélo</a></li>
     </ul>
@@ -872,7 +851,6 @@
     prix: 3000,
     typeVelo: 'classique',
     acquis: 'entreprise',
-    marguerite: false,
     priseCharge: 50,
     fmdActif: false,
     fmdMontant: 600
@@ -889,15 +867,6 @@
       b.classList.toggle('active', i === (val ? 1 : 0));
     });
     document.getElementById('fmdInputWrap').classList.toggle('hidden', !val);
-    recalculate();
-  }
-
-  function setMarguerite(val) {
-    state.marguerite = val;
-    document.querySelectorAll('#toggleMarguerite .toggle-btn').forEach((b, i) => {
-      b.classList.toggle('active', i === (val ? 1 : 0));
-    });
-    updateUI();
     recalculate();
   }
 
@@ -931,15 +900,6 @@
   document.getElementById('creditISOffStatus').classList.remove('hidden');
 
   function updateUI() {
-    // Cargo options
-    const isCargo = state.typeVelo === 'cargo';
-    document.getElementById('cargoOptions').classList.toggle('hidden', !isCargo);
-
-    // Marguerite
-    const isMarguerite = isCargo && state.marguerite;
-    document.getElementById('margueriteInfo').classList.toggle('visible', isMarguerite);
-    document.getElementById('margueriteRow').classList.toggle('visible', isMarguerite);
-
     // Salarié / particulier options
     const isSalarie = state.acquis === 'salarie';
     const isParticulier = state.acquis === 'particulier';
@@ -958,17 +918,11 @@
   }
 
   function recalculate() {
-    let prix = state.prix;
+    const prix = state.prix;
     const isCargo = state.typeVelo === 'cargo';
-    const isMarguerite = isCargo && state.marguerite;
     const tauxPc = state.priseCharge / 100;
     const tauxSalarie = 1 - tauxPc;
     const creditIS = state.priseCharge >= 70 ? 0.75 : 1;
-
-    // Déduction Marguerite (1200€ HT = 1440€ TTC)
-    if (isMarguerite) {
-      prix = Math.max(0, prix - 1440);
-    }
 
     let coutEmployeur, coutSalarie;
 
