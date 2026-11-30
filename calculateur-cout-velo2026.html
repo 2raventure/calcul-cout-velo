@@ -970,4 +970,16 @@
       document.getElementById('subEmployeur').textContent = 'non applicable';
       document.getElementById('subSalarie').textContent = 'mensualité sur 36 mois';
       document.getElementById('badgeEmployeur').textContent = 'N/A';
-      document.getElementById(
+      document.getElementById('badgeSalarie').textContent = 'TTC / mois';
+      document.getElementById('blockAmort').style.display = 'none';
+      document.getElementById('blockSalarie').style.display = '';
+      document.getElementById('fmdResultRow').classList.add('hidden');
+    }
+  }
+
+  // INITIAL RUN
+  updateUI();
+  recalculate();
+</script>
+</body>
+</html>
